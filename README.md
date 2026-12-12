@@ -6,6 +6,10 @@
 <p align="center"><b>原理、仿真与实战</b></p>
 
 <p align="center">
+  <strong>中文</strong> | <a href="./README_EN.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://datawhalechina.github.io/agentic-robotics/"><img alt="在线阅读" src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-datawhalechina-blue" /></a>
   <a href="team-learning/README.md"><img alt="组队学习" src="https://img.shields.io/badge/%E7%BB%84%E9%98%9F%E5%AD%A6%E4%B9%A0-Notebook-green" /></a>
   <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="许可协议" src="https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey" /></a>
