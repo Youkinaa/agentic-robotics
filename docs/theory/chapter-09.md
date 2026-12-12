@@ -65,6 +65,8 @@
 
 目前各个系统的做法并不一致，有的向智能体提供评分规则的文字说明，有的提供评分表和具体的界限，也有的提供评分程序的源码 [8]。比较这些系统报告的成功率时，要先弄清它们向智能体提供了哪些评分的信息。
 
+执行者能通过工具取得哪些信息，也要一并检查。以机器人操作基准 RoboDojo 为例，按照[仿真 Agent 赛道的规则](https://robodojo-benchmark.com/leaderboard/agent-rule)，智能体可以用视觉工具从相机图像中估计物体的位置，但不能通过工具读取仿真里的真实坐标。各项任务可以共用一套抓取程序，但不能按任务名称选用事先为该任务写好的动作程序。
+
 由人来评分时，同样需要分开。开发系统的人最了解任务，判据适合由他来写，评分则应当交给别人 [5]。评分的人最好也不知道正在执行的是哪一个版本，各个版本的先后次序随机排定 [9]。
 
 在真机上，不能只靠软件的权限来保证三方分开。评分要用执行者之外的传感器，例如另外架设一台相机，评分规则也要在执行之前定好。还要注意，机器人可能挡住或者碰到评分用的相机，画面不足以判定时，这个回合记为未知。
@@ -157,9 +159,15 @@
 | 人的介入 | 操作者介入了多少次，什么情况算一次介入 |
 | 环境和日期 | 评估所用的仿真软件或者真机环境，评估的日期 |
 
+比较公开榜单上的成绩时，也要核对表 9.4 里的各项条件。以 RoboDojo 的仿真 Agent 赛道为例，榜单同时列出了平均得分（Score）和成功率（SR）[22]。机器人只完成了任务的一部分也可能得分，所以平均得分较高的方案，成功率未必更高。
+
+还要看各个方案是否遵守了相同的评估规则。主办方用星号标出与赛道规则不符的提交 [22]。榜单提供两种排名方式，Separate 只给未标星的提交排名，Mixed 则把两类提交一起排名。
+
+即使只比较成功率，也要看平均时计入了哪些任务。榜单只计泛化、精细操作、长程任务和记忆四项 [22]。在同一个基准上，X-Harness 的五项平均成功率还计入了开放任务（Open）[23]，因此不能用这个数直接在榜单上排名。
+
 评估本身也有成本，在真机上尤其高。在真机上把一个模型和几个用来对照的模型比较一次，可能要执行 2500 多个回合，花 100 多个小时的人工 [17]。仿真环境可以自动复位，也可以同时运行许多个回合，这是仿真被广泛用于评估的原因。
 
-不过，仿真里的成功率不能直接当作真机上的成功率。要用仿真里的成绩推断各个版本在真机上哪一个更好，仿真先要用真机上的结果校准。有一项实验在导航任务上作过这样的对照 [22]：9 个模型分别在仿真和真机上执行，按原来的仿真设置，两边成功率的相关系数只有 0.18，仿真里表现好的模型到了真机上未必好。主要的原因之一是模型学会了利用仿真的缺陷，贴着墙滑行，穿过实际上走不通的地方。调整仿真的参数以后，相关系数提高到了 0.84，仿真里表现好的模型，到了真机上大多也好。[8.3 节](./chapter-08.md#sec-8-3)提到，自动驾驶车辆的法规也不允许用仿真代替规定的实物测试。
+不过，仿真里的成功率不能直接当作真机上的成功率。要用仿真里的成绩推断各个版本在真机上哪一个更好，仿真先要用真机上的结果校准。有一项实验在导航任务上作过这样的对照 [24]：9 个模型分别在仿真和真机上执行，按原来的仿真设置，两边成功率的相关系数只有 0.18，仿真里表现好的模型到了真机上未必好。主要的原因之一是模型学会了利用仿真的缺陷，贴着墙滑行，穿过实际上走不通的地方。调整仿真的参数以后，相关系数提高到了 0.84，仿真里表现好的模型，到了真机上大多也好。[8.3 节](./chapter-08.md#sec-8-3)提到，自动驾驶车辆的法规也不允许用仿真代替规定的实物测试。
 
 最后，要说明一种做法在没有见过的情况下是否有效，评估用的任务就要和开发时用过的任务分开，[8.3 节](./chapter-08.md#sec-8-3)已经介绍了留出的任务。要根据想得出的结论，决定留出的任务和开发时的任务相差多少：同一个任务只换一种起始布局，通过评估只能说明做法在别的布局上也有效；换成没有见过的任务，通过评估才能说明做法可以推广到别的任务。
 
@@ -192,4 +200,6 @@
 19. Snyder D, Hancock A J, Badithela A, 等. [Is Your Imitation Learning Policy Better than Mine? Policy Comparison with Near-Optimal Stopping](https://arxiv.org/abs/2503.10966). RSS 2025. arXiv:2503.10966.
 20. SenseNova Joint Research Team, Cai Z, Cao Z, 等. [Has GPT-6-Astra Achieved Embodied Intelligence?](https://arxiv.org/abs/2610.22471). arXiv:2610.22471, 2026.
 21. Grid Robotics, Lan Q, Li D, 等. [Envisioning Agentic Robotics: A New Era of Robotic Systems](https://arxiv.org/abs/2611.18359). arXiv:2611.18359, 2026.
-22. Kadian A, Truong J, Gokaslan A, 等. [Sim2Real Predictivity: Does Evaluation in Simulation Predict Real-World Performance?](https://arxiv.org/abs/1912.06321). IEEE Robotics and Automation Letters, 2020. arXiv:1912.06321.
+22. RoboDojo. [仿真 Agent 榜单](https://robodojo-benchmark.com/leaderboard#agent)及[评测规则](https://robodojo-benchmark.com/leaderboard/protocol?lang=en).
+23. Lai Y, Zhong J, Li Y-J, 等. [Toward Agentic Robotics: A Large-Scale Study of Harness Design for Robot-Use Agents](https://arxiv.org/abs/2611.34778v2). arXiv:2611.34778, 2026.
+24. Kadian A, Truong J, Gokaslan A, 等. [Sim2Real Predictivity: Does Evaluation in Simulation Predict Real-World Performance?](https://arxiv.org/abs/1912.06321). IEEE Robotics and Automation Letters, 2020. arXiv:1912.06321.
