@@ -25,7 +25,7 @@
 
 ## 准备
 
-沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 6 的目录：
+沿用[实验准备说明](./setup.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 6 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -43,7 +43,7 @@ chase.py     从执行记录梳理每次闭合夹爪时所用坐标何时测得�
 recorded/    预录的大模型传送带执行记录
 ```
 
-`lower.py` 和 `loop.py` 与上一级 [`harness/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/harness) 目录里的版本完全相同。上一级目录还新增了机械臂下层实现 [`robots/gripper/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/lower.py)、传送带任务 [`tasks/belt.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/belt.py) 与评分器 [`grader/belt.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/grader/belt.py)，以及供两类任务共用的流程 [`tasks/stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/stack_flow.py)、通用运行脚本 [`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/run.py) 和机器人接入检查脚本 [`tools/check_robot.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tools/check_robot.py)。
+`lower.py` 和 `loop.py` 与上一级 [`harness/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/harness) 目录里的版本完全相同。上一级目录还新增了机械臂下层实现 [`robots/so101/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/lower.py)、传送带任务 [`tasks/belt.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/belt.py) 与评分器 [`grader/belt.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/grader/belt.py)，以及供两类任务共用的流程 [`tasks/stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/stack_flow.py)、通用运行脚本 [`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/run.py) 和机器人接入检查脚本 [`tools/check_robot.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tools/check_robot.py)。
 
 ## 第一步　追上移动中的积木
 
@@ -91,7 +91,7 @@ give_up：抓起红色积木：重新定位了 3 次，到用的时候它的位�
 
 单层追不上，是因为每走一步都要等耗时 1 秒的决策。要避开这个时间差，可以把追踪和抓取整段交给每秒运行 50 次（每 0.02 秒一次）的下层来做。这样上层只需发一条 `grasp(color="red")` 指定目标，不再一步步回传坐标。下层则按 0.02 秒的周期在本地读取相机定位并估算积木移动速度，直接驱动夹爪去追。遇到夹爪下降挡住视野或开始闭合的情况，再让下层改按最后测得的位置和速度往前推算，并留出一点提前量来抵消机械臂的跟随滞后。
 
-下面节选机器人侧 [`robots/gripper/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/lower.py) 抓取函数里的状态字典和每周期目标估计函数 `target`：
+下面节选机器人侧 [`robots/so101/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/lower.py) 抓取函数里的状态字典和每周期目标估计函数 `target`：
 
 ```python
     memo = {"closed": None, "holding": False}   # closed 是开始闭合的时刻
@@ -223,7 +223,7 @@ Harness 侧通用调度 [`06/lower.py`](https://github.com/datawhalechina/agenti
 
 这五种停下条件都不成立时，`tick` 会在末尾调用一次 `action["step"]()`。`step` 不会一次把整段抓取做完，也不推进仿真时间，而是根据当前观测只算出下一个 0.02 秒周期的关节目标角度或夹爪开关指令，交给仿真物理步（真机上对应电机伺服）驱动机械臂走这一小步。
 
-为防止上层和下层抢夺机械臂控制权，机器人侧 [`robots/gripper/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/lower.py) 新增了两条前提条件：`not_busy` 和 `can_grasp`：
+为防止上层和下层抢夺机械臂控制权，机器人侧 [`robots/so101/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/lower.py) 新增了两条前提条件：`not_busy` 和 `can_grasp`：
 
 ```python
     def not_busy(name, arguments, observation):
@@ -322,7 +322,7 @@ Harness ▸ 下层与循环 ▸ 四类时间限制与三类异常（[6.4 节](..
 
 **补上机制**
 
-首先看有效期续期：机器人侧 [`robots/gripper/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/lower.py) 的 `query` 每次被调用时，都会先调用 Harness 侧 [`06/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/lower.py) 的 `renew` 重置计时起点：
+首先看有效期续期：机器人侧 [`robots/so101/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/lower.py) 的 `query` 每次被调用时，都会先调用 Harness 侧 [`06/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/lower.py) 的 `renew` 重置计时起点：
 
 ```python
     def renew(self):
@@ -346,7 +346,7 @@ Harness ▸ 下层与循环 ▸ 四类时间限制与三类异常（[6.4 节](..
             result = execute(tools, call, observation, rules)
 ```
 
-最后看结束前确认停稳：[`06/loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/loop.py) 用 `ending(halt)` 包装结束函数，不论回合以哪种原因退出，写最后一行记录前都会先调用机器人侧 [`robots/gripper/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/lower.py) 提供的 `halt`（其中 `SETTLE` 为 0.1 秒）：
+最后看结束前确认停稳：[`06/loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/loop.py) 用 `ending(halt)` 包装结束函数，不论回合以哪种原因退出，写最后一行记录前都会先调用机器人侧 [`robots/so101/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/lower.py) 提供的 `halt`（其中 `SETTLE` 为 0.1 秒）：
 
 ```python
 def ending(halt):
@@ -502,10 +502,10 @@ end = run(task.INSTRUCTION, tools, decide, robot.observe, robot.now, record, rul
 
 **完整运行与消融实验**
 
-先用完整 Harness 重放预录的大模型传送带回合 [`recorded/belt-seed-3.jsonl`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/recorded/belt-seed-3.jsonl)。传入 `--record` 时脚本会自动切到重放模式，并从记录首行读出布局编号，默认写入 `out/replay-belt-seed-3`。如果想改跑代码流程，可执行 `python ../run.py --robot gripper --task belt --latency 1`（省略 `--seed` 默认取 0 号布局）。已配好密钥时也可换成 `--decide model` 在线试跑：
+先用完整 Harness 重放预录的大模型传送带回合 [`recorded/belt-seed-3.jsonl`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/recorded/belt-seed-3.jsonl)。传入 `--record` 时脚本会自动切到重放模式，并从记录首行读出布局编号，默认写入 `out/replay-belt-seed-3`。如果想改跑代码流程，可执行 `python ../run.py --robot so101 --task belt --latency 1`（省略 `--seed` 默认取 0 号布局）。已配好密钥时也可换成 `--decide model` 在线试跑：
 
 ```bash
-python ../run.py --robot gripper --task belt --record recorded/belt-seed-3.jsonl
+python ../run.py --robot so101 --task belt --record recorded/belt-seed-3.jsonl
 ```
 
 ```
@@ -515,8 +515,8 @@ done：红色积木已成功放置在绿色积木之上，机械臂已收回。
 接着开始消融实验，逐个关闭前几个实验装入的模块。主线里先关闭实验 6 的下层与实验 4 的结束前确认（默认输出分别写入 `out/belt-seed-0-without-lower` 和 `out/replay-stack-seed-16-without-confirm`）：
 
 ```bash
-python ../run.py --robot gripper --task belt --latency 1 --without lower
-python ../run.py --robot gripper --task stack --record ../04/recorded/seed-16.jsonl --without confirm
+python ../run.py --robot so101 --task belt --latency 1 --without lower
+python ../run.py --robot so101 --task stack --record ../04/recorded/seed-16.jsonl --without confirm
 ```
 
 ```
@@ -538,7 +538,7 @@ done：已把红色积木放到绿色积木上面并收回机械臂
 最后运行不驱动机械臂的接入检查脚本，核对机器人侧全部接口约定（折叠中段常规通过项）：
 
 ```bash
-python ../tools/check_robot.py --robot gripper --task stack
+python ../tools/check_robot.py --robot so101 --task stack
 ```
 
 ```
@@ -598,9 +598,9 @@ python ../grader/stack.py out/replay-stack-seed-16-without-confirm
 再补做关闭状态（实验 5）与关闭门控（实验 2）两项消融，并查看关闭门控后第 8 次调用的记录：
 
 ```bash
-python ../run.py --robot gripper --task stack --record ../04/recorded/seed-3.jsonl --without state
+python ../run.py --robot so101 --task stack --record ../04/recorded/seed-3.jsonl --without state
 python ../grader/stack.py out/replay-stack-seed-3-without-state
-python ../run.py --robot gripper --task stack --record ../03/recorded/seed-2.jsonl --without gate
+python ../run.py --robot so101 --task stack --record ../03/recorded/seed-2.jsonl --without gate
 python ../harness/record.py out/replay-stack-seed-2-without-gate/record.jsonl
 ```
 
@@ -617,7 +617,7 @@ done：红色积木已抓取并放置到绿色积木上，机械臂已收回。
 最后故意去掉 `stop` 工具重跑静态接口检查：
 
 ```bash
-python ../tools/check_robot.py --robot gripper --task stack --without stop
+python ../tools/check_robot.py --robot so101 --task stack --without stop
 ```
 
 ```
@@ -639,13 +639,13 @@ python ../tools/check_robot.py --robot gripper --task stack --without stop
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/lower.py)、[`loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/loop.py)、[`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/run.py)） | 通用下层周期调度、迟到决定拦截、结束前停稳确认与动态装配 | 不修改 |
-| 机器人侧（[`robots/gripper/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/lower.py)） | 下层动作、三个下层工具的调用约定、忙碌与可达前提条件、`halt` 及各项运动与安全阈值 | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/lower.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/lower.py)） | 下层动作、三个下层工具的调用约定、忙碌与可达前提条件、`halt` 及各项运动与安全阈值 | 换机器人时重新实现 |
 | 任务侧（[`tasks/belt.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/belt.py)、[`stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/stack_flow.py)） | 动态场景、对象位置有效期 `limits`、决定时效上限 `MAX_AGE` 与评分器 | 换任务时重新编写 |
 
 ## 练习
 
 1. **桌面叠积木的途中碰物检查**：运行 `python run.py 594`（默认接触力上限 15 牛）与 `python run.py 594 --force inf`（关闭途中检查），每次跑完后分别用 `python ../harness/record.py out/stack-seed-594/record.jsonl` 查看抓取阶段 `blocks` 中绿色积木的坐标变化。两遍评分器都判成功，但开启默认检查时，第 6 次调用的 `query` 返回了 `interrupted`，绿色积木的位移控制在 0.45 mm 左右，关闭检查后被推开了多远？结合 SO-101 没有指尖力传感器的特点，讨论真机上可以用什么方式弥补。
-2. **降低下层视觉更新频率**：打开 `../robots/gripper/lower.py` 的 `target()`，临时加一个从 0 开始计数的计数器（保证第 0 拍先调用 `robot.locate(color)` 初始化 `memo["seen"]`），每 5 个控制周期（10 Hz）才调用一次 `robot.locate(color)`，其余周期按最后记录的位置和速度向前推算。随后运行 `python run.py 1 --task belt --latency 1` 与 `python ../grader/belt.py out/belt-seed-1`，并可顺手在 `Lower.tick()` 与 `target()` 计次打印，确认抓取依然成功且停下检查仍保持 50 Hz 运行。验证完把 `../robots/gripper/lower.py` 恢复原样。
+2. **降低下层视觉更新频率**：打开 `../robots/so101/lower.py` 的 `target()`，临时加一个从 0 开始计数的计数器（保证第 0 拍先调用 `robot.locate(color)` 初始化 `memo["seen"]`），每 5 个控制周期（10 Hz）才调用一次 `robot.locate(color)`，其余周期按最后记录的位置和速度向前推算。随后运行 `python run.py 1 --task belt --latency 1` 与 `python ../grader/belt.py out/belt-seed-1`，并可顺手在 `Lower.tick()` 与 `target()` 计次打印，确认抓取依然成功且停下检查仍保持 50 Hz 运行。验证完把 `../robots/so101/lower.py` 恢复原样。
 3. **探测传送带速度边界**：保持默认 8 秒执行上限和 1 秒决策延迟不变，在布局 1 上依次运行 `python run.py 1 --task belt --latency 1 --speed 5`（5 厘米每秒）与 `--speed 10`（10 厘米每秒），并查看每次执行记录的 `grasp` 和 `query` 返回。为什么 5 厘米每秒时先触及执行上限并丢失目标，而 10 厘米每秒时在 `grasp` 入口就被门控直接拒收？
 
 ## 小结

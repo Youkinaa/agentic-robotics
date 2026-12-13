@@ -1,9 +1,9 @@
 """运行一个回合：按名称取得机器人和任务，把 Harness 的各个部分接起来。
 
 用法（在某个实验的目录里）：
-      python ../run.py --robot gripper --task stack --seed 3 --decide flow
-      python ../run.py --robot gripper --task belt --seed 3 --decide flow --latency 1
-选项：--robot gripper       机器人的名称，robots/ 下的一个目录
+      python ../run.py --robot so101 --task stack --seed 3 --decide flow
+      python ../run.py --robot so101 --task belt --seed 3 --decide flow --latency 1
+选项：--robot so101       机器人的名称，robots/ 下的一个目录
       --task belt           任务的名称，tasks/ 下的一个文件
       --seed 3              种子，决定起始的布局
       --decide flow         做决定的方式：flow 是由代码，用任务旁边的流程；model 是由大模型，要用密钥；replay 是按一份执行记录重放

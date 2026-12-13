@@ -16,12 +16,4 @@ hero:
     - theme: alt
       text: 仿真实验
       link: /simulation/
-
-features:
-  - title: 搭建 Harness
-    details: 从零搭建大模型与机器人本体之间的 Harness：能力接口与门控、编排、监控与恢复、记忆与分层系统。
-  - title: 改进
-    details: 把有效的做法存成技能，根据失败修订；训练策略，整理数据，搭建仿真场景。
-  - title: 证据
-    details: 每一次改动都要拿得出证据：谁来判定成功，怎样比较两个版本，哪些步骤留给人。
 ---

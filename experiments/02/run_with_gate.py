@@ -11,9 +11,9 @@ sys.path.insert(0, str(HERE.parent))   # 共用的代码在上一级目录
 
 from gate import check
 from harness.record import Record
-from robots.gripper import connect
-from robots.gripper.tools import rules as gripper_rules
-from robots.gripper.tools import tools as gripper_tools
+from robots.so101 import connect
+from robots.so101.tools import rules as so101_rules
+from robots.so101.tools import tools as so101_tools
 from tasks import stack
 from tool import call
 
@@ -22,11 +22,11 @@ TRAVEL, GRASP, PLACE, CLEAR = 0.060, 0.012, 0.046, 0.075   # 夹爪的四个高�
 seed = int(sys.argv[1])
 world = stack.World(seed)
 robot = connect(world)
-tools = gripper_tools(robot)
-rules = gripper_rules(robot)
+tools = so101_tools(robot)
+rules = so101_rules(robot)
 out = HERE / "out" / f"seed-{seed}"
 out.mkdir(parents=True, exist_ok=True)
-record = Record(out / "record.jsonl", robot.now, robot="gripper", task="stack", seed=seed)
+record = Record(out / "record.jsonl", robot.now, robot="so101", task="stack", seed=seed)
 
 
 def do(name, **arguments):
@@ -52,5 +52,5 @@ do("rest")
 print("完成")
 
 # 把仿真环境最后的状态存下来，供评分器读取
-(out / "run.json").write_text(json.dumps({"robot": "gripper", "task": "stack", "seed": seed}))
+(out / "run.json").write_text(json.dumps({"robot": "so101", "task": "stack", "seed": seed}))
 world.save(out / "final_state.npy")

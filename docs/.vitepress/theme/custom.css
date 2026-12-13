@@ -452,3 +452,12 @@
 .vp-doc p[align="center"]:has(> img + img) > img[width] {
   margin: 0;
 }
+
+/* Keep the experiment demo close to the course entry points. */
+.VPHome .VPHero {padding-top:calc(var(--vp-nav-height) + 64px);padding-bottom:32px}
+.VPHome .VPHero .main {max-width:100%}
+.VPHome .VPHero .name,.VPHome .VPHero .text,.VPHome .VPHero .tagline {max-width:100%}
+.VPHome .VPHero .text {font-size:clamp(24px, 3vw, 40px);line-height:1.25}
+.VPHome .VPHero .tagline {font-size:clamp(16px,1.8vw,21px)}
+.VPHome .VPHero .actions {padding-top:20px}
+@media(max-width:660px){.VPHome .VPHero {padding-top:calc(var(--vp-nav-height) + 56px);padding-bottom:22px}}

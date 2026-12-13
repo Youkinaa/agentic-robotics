@@ -10,10 +10,10 @@ from types import SimpleNamespace
 import mujoco
 import numpy as np
 
-from robots import gripper
+from robots import so101
 
 INSTRUCTION = "把红色的放到绿色的上面"
-ROBOTS = ("gripper",)             # 这个任务建在哪几台机器人的模型上
+ROBOTS = ("so101",)             # 这个任务建在哪几台机器人的模型上
 COLOURS = {"red": ".84 .33 .26", "green": ".38 .64 .44", "blue": ".28 .50 .76"}
 HALF = 0.016                      # 积木边长的一半
 MAT_CENTRE, MAT_HALF = (0.152, 0.046), (0.265, 0.195)   # 桌垫，绕竖直轴转了 45 度
@@ -57,8 +57,8 @@ class World:
         self.seed = seed
         self.model = mujoco.MjModel.from_xml_string(_scene())
         self.data = mujoco.MjData(self.model)
-        self.data.qpos[:5] = self.data.ctrl[:5] = gripper.REST
-        self.data.qpos[5] = self.data.ctrl[5] = gripper.OPEN
+        self.data.qpos[:5] = self.data.ctrl[:5] = so101.REST
+        self.data.qpos[5] = self.data.ctrl[5] = so101.OPEN
         for name, (x, y, yaw) in layout(seed).items():
             self.data.joint(name + "_block").qpos[:] = [x, y, HALF, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]
         mujoco.mj_forward(self.model, self.data)
@@ -144,8 +144,8 @@ class World:
 
 def _scene():
     """在机械臂的模型上加入桌垫、积木和相机，返回场景的 XML。"""
-    root = ET.parse(gripper.MODEL).getroot()
-    root.find("compiler").set("meshdir", str(gripper.MODEL.parent / "assets"))
+    root = ET.parse(so101.MODEL).getroot()
+    root.find("compiler").set("meshdir", str(so101.MODEL.parent / "assets"))
     hand = root.find(".//body[@name='gripper']")
     hand.remove(hand.find("body[@name='camera_mount']"))   # 本教程只用机械臂前方的一台相机
     asset, world = root.find("asset"), root.find("worldbody")

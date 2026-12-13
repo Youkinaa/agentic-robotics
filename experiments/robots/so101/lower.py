@@ -9,9 +9,9 @@ import math
 
 from harness.lower import Lower
 from harness.tool import NO_PARAMETERS, Tool
-from robots.gripper import CLOSE, OPEN, PERIOD
-from robots.gripper import tools as basic
-from robots.gripper.tools import CLOSED, HELD, HOLDING, NEAR, PUSHED
+from robots.so101 import CLOSE, OPEN, PERIOD
+from robots.so101 import tools as basic
+from robots.so101.tools import CLOSED, HELD, HOLDING, NEAR, PUSHED
 
 LIMIT = 8.0      # 执行上限：一段动作最多执行这么多秒
 VALID = 6.0      # 有效期：从上层最近一次开始或者查询算起，过了这么多秒上层还没有来，下层就停下

@@ -8,7 +8,7 @@
 import math
 
 from decide import GiveUp, Retry
-from robots.gripper.tools import HELD
+from robots.so101.tools import HELD
 from tasks.stack import HALF
 
 TRAVEL, GRASP, PLACE, CLEAR = 0.060, 0.012, 0.046, 0.075   # 夹爪的四个高度，单位是米

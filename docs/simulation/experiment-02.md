@@ -21,7 +21,7 @@
 
 ## 准备
 
-沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 2 的目录：
+沿用[实验准备说明](./setup.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 2 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -40,7 +40,7 @@ count.py             用多个种子批量运行带门控的脚本和评分器
 run_with_tools.py    仅用工具、不加门控的对照脚本（选读）
 ```
 
-夹爪机械臂具体的工具清单与前提条件写在上一级目录的 [`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 里。该文件由多个实验共用，本实验只用到其中的 `tools` 和 `rules`，其余部分留待后续实验再看。
+夹爪机械臂具体的工具清单与前提条件写在上一级目录的 [`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py) 里。该文件由多个实验共用，本实验只用到其中的 `tools` 和 `rules`，其余部分留待后续实验再看。
 
 ## 第一步　封装工具并加上入口门控
 
@@ -83,7 +83,7 @@ python run_bad_calls.py
 
 **封装工具**
 
-[`02/tool.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/tool.py) 属于 Harness，里面的 `Tool` 类把每个工具的名称、用途、参数说明和执行函数打包在一起，并提供了两个方法：`describe` 用来生成可读的说明文字，`call` 用来执行动作并在结果里附带 `accepted: True`。[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 用它封装了表 1 中的五个工具：
+[`02/tool.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/tool.py) 属于 Harness，里面的 `Tool` 类把每个工具的名称、用途、参数说明和执行函数打包在一起，并提供了两个方法：`describe` 用来生成可读的说明文字，`call` 用来执行动作并在结果里附带 `accepted: True`。[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py) 用它封装了表 1 中的五个工具：
 
 表 1 夹爪机械臂的五个工具
 
@@ -153,7 +153,7 @@ def check(tools, name, arguments, observation, rules=()):
     return None
 ```
 
-机械臂的两条前提条件写在 `robots/gripper/tools.py` 的 `rules(robot)` 里，函数内可直接访问 `robot` 及 `observation` 中的夹爪位置与宽度：
+机械臂的两条前提条件写在 `robots/so101/tools.py` 的 `rules(robot)` 里，函数内可直接访问 `robot` 及 `observation` 中的夹爪位置与宽度：
 
 ```python
 def within_reach(name, arguments, observation):
@@ -238,7 +238,7 @@ python ../harness/record.py out/bad-call-6/record.jsonl
           blocks {"red": [0.1513, -0.1015, 0.013], ……}
 ```
 
-无门控时仿真推进到 `3.02 s`，`accepted` 为 `true`，红色积木从 `[0.1447, -0.095, 0.0159]` 被推至 `[0.1513, -0.1015, 0.013]`（约 10 mm）。如需在本地生成原始重放动画，可另行运行 `python ../tools/replay.py out/bad-call-6/record.jsonl`（在同目录生成 `replay.gif`，也可换用 `bad-call-3`。无显示器 Linux 需先按[实验总览](./index.md)设置 `MUJOCO_GL=egl`）。
+无门控时仿真推进到 `3.02 s`，`accepted` 为 `true`，红色积木从 `[0.1447, -0.095, 0.0159]` 被推至 `[0.1513, -0.1015, 0.013]`（约 10 mm）。如需在本地生成原始重放动画，可另行运行 `python ../tools/replay.py out/bad-call-6/record.jsonl`（在同目录生成 `replay.gif`，也可换用 `bad-call-3`。无显示器 Linux 需先按[实验准备说明](./setup.md)设置 `MUJOCO_GL=egl`）。
 
 </details>
 
@@ -250,7 +250,7 @@ Harness ▸ 工具和门控 ▸ 正常流程检验与门控边界（[2.3](../the
 
 **接入叠积木脚本**
 
-在工具调用前加上门控检查，就得到 [`02/run_with_gate.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/run_with_gate.py) 中的 `do` 函数（文件内同时传入由 `robots/gripper/tools.py` 生成的 `tools` 和 `rules`）：
+在工具调用前加上门控检查，就得到 [`02/run_with_gate.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/run_with_gate.py) 中的 `do` 函数（文件内同时传入由 `robots/so101/tools.py` 生成的 `tools` 和 `rules`）：
 
 ```python
 def do(name, **arguments):
@@ -359,12 +359,12 @@ python ../harness/record.py out/seed-88/record.jsonl
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`tool.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/tool.py)、[`gate.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/gate.py)） | `Tool` 封装、`describe`、`call` 及前三项静态门控检查 | 不修改 |
-| 机器人侧（[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)） | 工具清单 `tools` 与依赖观测的前提条件 `rules` | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)） | 工具清单 `tools` 与依赖观测的前提条件 `rules` | 换机器人时重新实现 |
 | 任务脚本侧（[`run_with_gate.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/run_with_gate.py)、[`count.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/02/count.py)） | 任务调用顺序与各档高度 | 换任务时重新编写 |
 
 ## 练习
 
-1. 打开 `../robots/gripper/tools.py`，把 `move_gripper` 定义里 `z` 的下限 `minimum` 临时改为 `0`，重新运行 `python run_bad_calls.py --gate`。用例 3 还会被拒绝吗？对桌垫的压力变成了多少？验证完立刻把 `../robots/gripper/tools.py` 恢复原样（该文件由后续实验共用），并重跑一次 `python run_bad_calls.py --gate` 确认六项全部被拒。
+1. 打开 `../robots/so101/tools.py`，把 `move_gripper` 定义里 `z` 的下限 `minimum` 临时改为 `0`，重新运行 `python run_bad_calls.py --gate`。用例 3 还会被拒绝吗？对桌垫的压力变成了多少？验证完立刻把 `../robots/so101/tools.py` 恢复原样（该文件由后续实验共用），并重跑一次 `python run_bad_calls.py --gate` 确认六项全部被拒。
 2. 在 `02/` 目录下用交互式 Python 或 `python -c` 为一台行走机器人编写 `move` 工具，包含带上下限的 `forward`（前进速度）和 `turn`（转向速度）两个数值参数，执行函数只打印参数并返回 `{}`（不驱动电机，即第 2 章 [2.4 节](../theory/chapter-02.md#sec-2-4)介绍的测试替身）。导入 `tool` 的 `Tool`、`call` 与 `gate` 的 `check`，先用 `check` 检查一次超上限调用（首个参数传入列表 `[move_tool]`，观测传 `{}`），再检查一次合法调用，确认返回 `None` 后交给 `call` 执行并观察返回值。
 
 ## 小结

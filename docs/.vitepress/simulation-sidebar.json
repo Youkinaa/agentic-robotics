@@ -8,6 +8,10 @@
         "link": "/simulation/"
       },
       {
+        "text": "实验准备与运行说明",
+        "link": "/simulation/setup"
+      },
+      {
         "text": "实验 1 评分器和执行记录",
         "link": "/simulation/experiment-01"
       },

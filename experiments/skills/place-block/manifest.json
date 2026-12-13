@@ -1,7 +1,7 @@
 {
   "id": "place-block",
   "version": "1.0.0",
-  "robots": ["gripper"],
+  "robots": ["so101"],
   "requires": ["locate", "move_gripper", "set_gripper", "get_robot_state"],
   "entry": {
     "file": "place_on.py",

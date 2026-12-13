@@ -23,7 +23,7 @@
 
 ## 准备
 
-沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 3 的目录：
+沿用[实验准备说明](./setup.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 3 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -43,7 +43,7 @@ show_input.py    打印传给大模型的内容
 recorded/        预录的大模型执行记录
 ```
 
-`loop.py`、`decide.py` 和 `chat.py` 属于 Harness，不绑定特定机器人或任务。夹爪机械臂的工具定义与前提条件沿用上一级目录的 [`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)。在线调用大模型所需的配置文件留到第二步交代。
+`loop.py`、`decide.py` 和 `chat.py` 属于 Harness，不绑定特定机器人或任务。夹爪机械臂的工具定义与前提条件沿用上一级目录的 [`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)。在线调用大模型所需的配置文件留到第二步交代。
 
 ## 第一步　引入循环，先用代码编排
 
@@ -459,8 +459,8 @@ done：各个阶段都已完成
 
 ```python
 decide = by_code(stack_flow.stages())
-end = run(stack.INSTRUCTION, gripper_tools(robot), decide, robot.observe, robot.now, record,
-          rules=gripper_rules(robot), max_turns=args.max_turns, cancelled=cancelled)
+end = run(stack.INSTRUCTION, so101_tools(robot), decide, robot.observe, robot.now, record,
+          rules=so101_rules(robot), max_turns=args.max_turns, cancelled=cancelled)
 ```
 
 ## 换一台机器人
@@ -472,7 +472,7 @@ end = run(stack.INSTRUCTION, gripper_tools(robot), decide, robot.observe, robot.
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/loop.py)、[`decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/decide.py)、[`chat.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/chat.py)） | 编排循环、预算与取消控制、结束原因记录，以及三种决策方式 | 不修改 |
-| 机器人侧（[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 与机器人连接函数） | 工具定义（含前提条件、用法和失败说明）、门控规则，以及连接时的模式切换 | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py) 与机器人连接函数） | 工具定义（含前提条件、用法和失败说明）、门控规则，以及连接时的模式切换 | 换机器人时重新实现 |
 | 任务流程（与具体机器人相关，[`stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/03/stack_flow.py)） | 分阶段代码流程与交给大模型的任务说明 `FACTS` | 换任务或换机器人时重写 |
 
 ## 练习

@@ -35,8 +35,8 @@ from harness.record import Record
 from harness.state import State
 from harness.view import select
 from loop import run
-from robots.gripper import connect
-from robots.gripper import lower, tools as gripper
+from robots.so101 import connect
+from robots.so101 import lower, tools as so101
 from tasks import belt, stack, stack_flow
 
 parser = argparse.ArgumentParser()
@@ -80,12 +80,12 @@ for name in ("force", "limit", "valid"):   # 这三个是机器人这一份里�
 name = f"{args.task}-seed-{args.seed}"
 out = Path(args.out) if args.out else HERE / "out" / (name if args.mode == "code" else f"{args.mode}-{name}")
 out.mkdir(parents=True, exist_ok=True)
-record = Record(out / "record.jsonl", robot.now, robot="gripper", task=args.task, seed=args.seed, latency=args.latency)
+record = Record(out / "record.jsonl", robot.now, robot="so101", task=args.task, seed=args.seed, latency=args.latency)
 record.truth = lambda: {"blocks": world.blocks()}   # 每次调用的那一行附上积木的真实位置，只供画图和事后分析
 limits = belt.limits(speed) if args.task == "belt" and not args.no_limits else None
 state = State(robot.now, limits)   # 传送带上红色积木的位置有时效，叠积木的任务没有
-tools = gripper.tools(robot) + lower.tools(robot)
-rules = gripper.rules(robot) + lower.rules(robot)
+tools = so101.tools(robot) + lower.tools(robot)
+rules = so101.rules(robot) + lower.rules(robot)
 
 if args.mode == "code":
     decide = by_code(stack_flow.stages(state, "calls" if args.no_lower else "grasp"), args.retries)
@@ -102,7 +102,7 @@ if args.stall:   # 让一次决定迟到：它作出以后，仿真再走 args.s
     def decide(view, tools):
         decision = inner(view, tools)
         call = decision["call"] or {"name": None, "arguments": {}}
-        chosen = call["name"] == "query" if args.at == "query" else call["name"] == "move_gripper" and call["arguments"]["z"] < gripper.LOW
+        chosen = call["name"] == "query" if args.at == "query" else call["name"] == "move_gripper" and call["arguments"]["z"] < so101.LOW
         if waiting[0] and chosen:
             robot.wait(args.stall)
             waiting[0] = False
@@ -122,5 +122,5 @@ end = run(stack.INSTRUCTION, tools, decide, robot.observe, robot.now, record, ru
 print(f"{end['reason']}：{end['text']}")
 
 # 把仿真环境最后的状态存下来，供评分器读取
-(out / "run.json").write_text(json.dumps({"robot": "gripper", "task": args.task, "seed": args.seed, "speed": speed}))
+(out / "run.json").write_text(json.dumps({"robot": "so101", "task": args.task, "seed": args.seed, "speed": speed}))
 world.save(out / "final_state.npy")

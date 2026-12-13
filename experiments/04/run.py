@@ -24,8 +24,8 @@ from decide import by_code, by_model, by_record
 from harness.chat import chat, load
 from harness.record import Record
 from loop import run
-from robots.gripper import connect
-from robots.gripper import tools as gripper
+from robots.so101 import connect
+from robots.so101 import tools as so101
 from tasks import stack
 
 parser = argparse.ArgumentParser()
@@ -42,10 +42,10 @@ args = parser.parse_args()
 world = stack.World(args.seed)
 robot = connect(world)
 if args.move_limit is not None:
-    gripper.LIMITS["move_gripper"] = args.move_limit   # 时限是机器人这一份里的数，这里只为演示改它
+    so101.LIMITS["move_gripper"] = args.move_limit   # 时限是机器人这一份里的数，这里只为演示改它
 out = HERE / "out" / (f"seed-{args.seed}" if args.mode == "code" else f"{args.mode}-seed-{args.seed}")
 out.mkdir(parents=True, exist_ok=True)
-record = Record(out / "record.jsonl", robot.now, robot="gripper", task="stack", seed=args.seed)
+record = Record(out / "record.jsonl", robot.now, robot="so101", task="stack", seed=args.seed)
 record.truth = lambda: {"blocks": world.blocks()}   # 每次调用的那一行附上积木的真实位置，只供画图和事后分析
 
 if args.mode == "code":
@@ -56,10 +56,10 @@ elif args.mode == "model":
 else:
     decide = by_record(args.record or HERE / "recorded" / f"seed-{args.seed}.jsonl")
 
-end = run(stack.INSTRUCTION, gripper.tools(robot), decide, robot.observe, robot.now, record,
-          rules=gripper.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirm)
+end = run(stack.INSTRUCTION, so101.tools(robot), decide, robot.observe, robot.now, record,
+          rules=so101.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirm)
 print(f"{end['reason']}：{end['text']}")
 
 # 把仿真环境最后的状态存下来，供评分器读取
-(out / "run.json").write_text(json.dumps({"robot": "gripper", "task": "stack", "seed": args.seed}))
+(out / "run.json").write_text(json.dumps({"robot": "so101", "task": "stack", "seed": args.seed}))
 world.save(out / "final_state.npy")

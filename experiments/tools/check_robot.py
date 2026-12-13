@@ -1,6 +1,6 @@
 """接入检查：一台机器人按接口提供的内容齐不齐。接入自己的机器人以后先运行它。
 
-用法（在某个实验的目录里）：python ../tools/check_robot.py --robot gripper --task stack
+用法（在某个实验的目录里）：python ../tools/check_robot.py --robot so101 --task stack
 选项：--without stop    去掉这个名称的工具再检查，用来看缺一项时的输出
 
 它按实验的次序逐项检查机器人这一份：连接和观测（实验 1），工具和前提（实验 2），verify（实验 4），remember（实验 5），

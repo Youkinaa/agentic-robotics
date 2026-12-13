@@ -10,11 +10,11 @@ import xml.etree.ElementTree as ET
 import mujoco
 import numpy as np
 
-from robots import gripper
+from robots import so101
 from tasks import stack
 from tasks.stack import COLOURS, HALF, INSTRUCTION  # noqa: F401  指令和积木都和叠积木相同
 
-ROBOTS = ("gripper",)             # 这个任务建在哪几台机器人的模型上
+ROBOTS = ("so101",)             # 这个任务建在哪几台机器人的模型上
 LANE, WIDTH, TOP = 0.225, 0.060, 0.002   # 带子中线的 x 坐标，带子的宽度，带子表面的高度
 SPEED = 0.01                      # 带子的速度，米每秒
 START = (0.10, 0.13)              # 红色积木开头的 y 坐标
@@ -55,8 +55,8 @@ class World(stack.World):
         self.seed, self.speed = seed, speed
         self.model = mujoco.MjModel.from_xml_string(_scene())
         self.data = mujoco.MjData(self.model)
-        self.data.qpos[:5] = self.data.ctrl[:5] = gripper.REST
-        self.data.qpos[5] = self.data.ctrl[5] = gripper.OPEN
+        self.data.qpos[:5] = self.data.ctrl[:5] = so101.REST
+        self.data.qpos[5] = self.data.ctrl[5] = so101.OPEN
         for name, (x, y, yaw) in layout(seed).items():
             z = HALF + (TOP if name == "red" else 0.0)
             self.data.joint(name + "_block").qpos[:] = [x, y, z, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]

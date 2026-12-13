@@ -9,7 +9,7 @@ import math
 from dataclasses import replace
 
 from harness.tool import NO_PARAMETERS, Tool
-from robots.gripper import TimedOut
+from robots.so101 import TimedOut
 
 REACHED = 0.002              # 到目标的距离不超过这个值，算作到达
 LOW, CLOSED = 0.040, 0.050   # 目标低于 LOW 算下降到了积木的高度，张开的宽度小于 CLOSED 算夹爪闭合

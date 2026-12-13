@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://datawhalechina.github.io/agentic-robotics/"><img alt="Read the course in Chinese" src="https://img.shields.io/badge/Read_online-Chinese-blue" /></a>
+  <a href="https://datawhalechina.github.io/agentic-robotics/en/"><img alt="Read online" src="https://img.shields.io/badge/Read_online-datawhalechina-blue" /></a>
   <a href="team-learning/README.md"><img alt="Study group notebooks" src="https://img.shields.io/badge/Study_group-Notebooks-green" /></a>
   <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="License: CC BY-NC-SA 4.0" src="https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey" /></a>
   <img alt="Status: Alpha" src="https://img.shields.io/badge/status-Alpha-orange" />
@@ -45,6 +45,25 @@ This program is part of the **harness**, the software and rules that govern how 
 
 You can apply these design principles across models, frameworks, and robot platforms.
 
+## Simulation Demos
+
+**SO-101 · Can the arm catch a moving block with a one-second delay?**
+
+[![The left gripper misses the moving block. The right gripper catches it and stacks it on the green one.](docs/public/demos/so101-belt-en.gif)](docs/simulation/experiment-06.md)
+
+Watch the outline on the left. By the time the gripper closes, the red block has moved out of the box. On the right, the controller updates the target 50 times a second.
+
+[Try Lab 6 in Chinese](docs/simulation/experiment-06.md) · [View the key frame](docs/public/demos/so101-belt-en.png)
+
+<details>
+<summary><b>R1-7A · The marker moved 48 mm. Where will the gripper close?</b></summary>
+
+![The marker stays on the table on the left. The arm on the right lifts it and sets it inside the marked area.](docs/public/demos/r17a-marker-en.gif)
+
+The arm on the left reaches for the marker at its original position and misses. The arm on the right uses the wrist camera image to adjust its grasp, picks up the marker, and places it in the target area.
+
+</details>
+
 ## Who this course is for
 
 If you’ve built LLM applications, you’ll learn how to connect tool calls to a robot and check what actually happened after each call. If you work in robotics, you’ll see where a language model can fit into an existing control system.
@@ -70,7 +89,7 @@ You can run the simulations without a physical robot, a dedicated GPU, or an API
 
 ## Course guide
 
-[Read online](https://datawhalechina.github.io/agentic-robotics/) · [Chapter outlines](docs/theory/index.md) · [Simulation setup](docs/simulation/index.md) · [Study group](team-learning/README.md)
+[Read online](https://datawhalechina.github.io/agentic-robotics/en/) · [Chapter outlines](docs/theory/index.md) · [Simulation setup](docs/simulation/setup.md) · [Study group](team-learning/README.md)
 
 Each chapter opens with the questions it addresses and ends with a summary and references. Most numerical examples are illustrative. For experimental results, we provide the paths to the scripts used to obtain them.
 

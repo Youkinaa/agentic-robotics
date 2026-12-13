@@ -25,7 +25,7 @@
 
 ## 准备
 
-沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 5 的目录：
+沿用[实验准备说明](./setup.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 5 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -47,7 +47,7 @@ extract.py       把执行记录交给大模型，提取一条经验
 recorded/        预录的执行记录与经验文件
 ```
 
-相比实验 4，负责大模型决策的 `decide.py` 只在拼装用户消息时加入了状态和经验两段文字，因此 `run.py` 直接调用上一级 [`harness/decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/decide.py) 的完整版。夹爪机械臂的五个工具、参数范围、两条前提条件和各动作时限都沿用上一级 [`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)，本实验在里面新增了状态更新函数 `remember`。
+相比实验 4，负责大模型决策的 `decide.py` 只在拼装用户消息时加入了状态和经验两段文字，因此 `run.py` 直接调用上一级 [`harness/decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/decide.py) 的完整版。夹爪机械臂的五个工具、参数范围、两条前提条件和各动作时限都沿用上一级 [`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)，本实验在里面新增了状态更新函数 `remember`。
 
 ## 第一步　记录状态，失效时再重测
 
@@ -123,7 +123,7 @@ Harness 侧 [`05/state.py`](https://github.com/datawhalechina/agentic-robotics/b
                 record.add("state", changed=changed)
 ```
 
-机器人侧的 `remember`（[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)）会先跳过未被门控受理的调用，定位成功则用 `state.note` 把结果记为 `observed`。夹爪降到 `LOW`（40 mm）以下时，程序计算夹持点 `point` 到各条已记录坐标的水平距离 `distance(fact)`，据此判断夹指是否可能把旁边的积木碰偏。距离不足 `UNDER`（20 mm）的是正要抓取的目标，不作废。张开的活动夹指伸出 54 mm，加上积木半边长 16 mm，再留出 5 mm 的余量，警戒环的外半径就取 75 mm。当水平距离大于 `UNDER` 且小于 `NEAR`（75 mm）时，程序会将相应的位置记录标为作废，并用 `PUSHED`（“夹爪在附近下降，可能把它碰偏了”）注明原因。
+机器人侧的 `remember`（[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)）会先跳过未被门控受理的调用，定位成功则用 `state.note` 把结果记为 `observed`。夹爪降到 `LOW`（40 mm）以下时，程序计算夹持点 `point` 到各条已记录坐标的水平距离 `distance(fact)`，据此判断夹指是否可能把旁边的积木碰偏。距离不足 `UNDER`（20 mm）的是正要抓取的目标，不作废。张开的活动夹指伸出 54 mm，加上积木半边长 16 mm，再留出 5 mm 的余量，警戒环的外半径就取 75 mm。当水平距离大于 `UNDER` 且小于 `NEAR`（75 mm）时，程序会将相应的位置记录标为作废，并用 `PUSHED`（“夹爪在附近下降，可能把它碰偏了”）注明原因。
 
 ```python
     elif name == "move_gripper" and point[2] < LOW:
@@ -227,7 +227,7 @@ done：红色积木已成功叠放在绿色积木上方，机械臂已收回。
 
 **补上机制**
 
-[5.2 节](../theory/chapter-05.md#sec-5-2)强调，看不见不等于不在。机器人侧 [`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 的 `remember` 除了第一步的低位作废规则，还有另外三条规则负责定位、夹起和松开：
+[5.2 节](../theory/chapter-05.md#sec-5-2)强调，看不见不等于不在。机器人侧 [`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py) 的 `remember` 除了第一步的低位作废规则，还有另外三条规则负责定位、夹起和松开：
 
 - **定位不到**：调用 `state.hide` 只把 `status` 改为 `hidden`，坐标、来源和时间原样保留。如果定位成功，则写入新坐标，并将 `condition` 记为 `MEASURED`（“测得以后没有被碰过”）。
 - **夹住积木**：积木已经离开原位，因此把离夹持点最近那块积木的状态记录按 `HOLDING`（“在夹爪里”）作废。
@@ -581,9 +581,9 @@ done：红色积木（z=0.0477）已经叠放在绿色积木（z=0.0159）之上
 和实验 4 相比，本实验 [`05/run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/05/run.py) 在调用主循环 `run` 时新接上了五个参数：带状态的结束前确认 `confirming(state)`、输入整理函数 `select`、状态对象 `state`、状态更新函数 `remember` 以及经验列表 `experience`（`--history all` 时换用 `everything`，只作不带状态和经验的对照）：
 
 ```python
-end = run(stack.INSTRUCTION, gripper.tools(robot), decide, robot.observe, robot.now, record,
-          rules=gripper.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirming(state),
-          select=everything if args.history == "all" else select, state=state, remember=gripper.remember,
+end = run(stack.INSTRUCTION, so101.tools(robot), decide, robot.observe, robot.now, record,
+          rules=so101.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirming(state),
+          select=everything if args.history == "all" else select, state=state, remember=so101.remember,
           experience=experience)
 ```
 
@@ -596,7 +596,7 @@ end = run(stack.INSTRUCTION, gripper.tools(robot), decide, robot.observe, robot.
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`state.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/05/state.py)、[`view.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/05/view.py)、[`loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/05/loop.py)、[`decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/decide.py)） | 存取状态、按有效期作废、整理每轮输入与拼装经验 | 不修改 |
-| 机器人侧（[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)） | `remember` 写入、隐藏与几何作废规则，或换用视觉/力传感器检测 | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)） | `remember` 写入、隐藏与几何作废规则，或换用视觉/力传感器检测 | 换机器人时重新实现 |
 | 任务侧（[`stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/05/stack_flow.py)、[`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/05/run.py)） | 有效期上限 `limits`、水平偏差上限 `CENTRED`、`stacked` 与重测策略 | 换任务时重新编写 |
 
 ## 练习

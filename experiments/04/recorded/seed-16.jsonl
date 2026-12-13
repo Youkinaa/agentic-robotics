@@ -1,4 +1,4 @@
-{"type": "start", "robot": "gripper", "task": "stack", "seed": 16}
+{"type": "start", "robot": "so101", "task": "stack", "seed": 16}
 {"type": "decision", "time": 0.0, "observation": {"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}, "observed": 0.0, "text": "", "call": {"name": "locate", "arguments": {"color": "red"}}, "finish": null, "seconds": 1.08}
 {"type": "tool_call", "time": 0.0, "id": 1, "name": "locate", "arguments": {"color": "red"}, "result": {"accepted": true, "finished": true, "x": 0.18499585484239048, "y": -0.03160802885136558, "z": 0.016, "yaw": -2.5505093756597654}, "observation": {"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}, "blocks": {"red": [0.185, -0.0316, 0.016], "green": [0.1711, 0.0523, 0.016], "blue": [0.1297, 0.1522, 0.016]}}
 {"type": "decision", "time": 0.0, "observation": {"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}, "observed": 0.0, "text": "", "call": {"name": "locate", "arguments": {"color": "green"}}, "finish": null, "seconds": 1.1}

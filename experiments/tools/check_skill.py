@@ -1,8 +1,8 @@
 """入库检查：一个技能包在一台机器人上依次过四层检查，结果写成验证记录。
 
 用法（在某个实验的目录里）：
-      python ../tools/check_skill.py ../skills/place-block --robot gripper --task stack --flow place_flow
-选项：--robot gripper       在哪一台机器人上检查
+      python ../tools/check_skill.py ../skills/place-block --robot so101 --task stack --flow place_flow
+选项：--robot so101       在哪一台机器人上检查
       --task stack          试运行和回归用哪个任务
       --flow place_flow     用到这条技能的流程，tasks/ 下的一个文件。不带技能的一边用任务自己指定的流程
       --runs 30             试运行看前多少个回合，默认 30

@@ -25,7 +25,7 @@
 
 ## 准备
 
-沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 7 的目录：
+沿用[实验准备说明](./setup.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 7 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -147,7 +147,7 @@ python ../harness/record.py out/heights-seed-4/record.jsonl
 ```
 done：各个阶段都已完成
 成功：红色积木稳定地放在绿色积木上
-robot=gripper  task=heights  seed=4  latency=0.0  skills={……'place-block': '1.0.0 trial'……}
+robot=so101  task=heights  seed=4  latency=0.0  skills={……'place-block': '1.0.0 trial'……}
 ……
   3.35 s  place_on  move_gripper(x=0.1341, y=-0.1085, z=0.0678)
   4.61 s  place_on  move_gripper(x=0.1921, y=-0.0568, z=0.0678)
@@ -371,7 +371,7 @@ def status(skill, robot):
 先对 `place-block` 运行完整的四层入库检查。检查默认使用叠积木任务（`stack`），而叠积木默认走旧流程，因此要加上 `--flow place_flow` 改用带技能的新流程。第 4 层需要对比带技能和不带技能各 100 个种子（第 3 层直接复用带技能的前 30 个回合），全程共跑 200 个回合，约需 1 分半到 2 分钟，等待期间可以对照图 7：
 
 ```bash
-python ../tools/check_skill.py ../skills/place-block --robot gripper --flow place_flow
+python ../tools/check_skill.py ../skills/place-block --robot so101 --flow place_flow
 ```
 
 ```
@@ -379,7 +379,7 @@ python ../tools/check_skill.py ../skills/place-block --robot gripper --flow plac
 第 2 层　通过　依赖：依赖的 4 个工具都有；入口 place_on 可以导入，代码里用到的工具都在清单里
 第 3 层　通过　试运行：种子 0 到 29，30 个回合里后置条件成立并且评分器判为成功的 30 个
 第 4 层　通过　回归：种子 0 到 99，带和不带这条技能都成功的 100 个，原来成功、现在失败的种子 []……
-状态：已验证（verified）。验证记录写在 skills/place-block/records/gripper-1.0.0.json
+状态：已验证（verified）。验证记录写在 skills/place-block/records/so101-1.0.0.json
 ```
 
 接着用 `spoil.py word` 把技能包连同刚生成的验证记录复制到 `copy/place-block`，并只改动说明正文里的一个字。随后都不加 `--trial`，分别用默认技能库和这份改过字的副本重跑种子 4（`--skills` 后跟目录名即可切换技能库路径）：
@@ -396,7 +396,7 @@ done：各个阶段都已完成
 give_up：放到绿色积木上：放不了，没有名为 place_on 的工具，可用的工具有 ……
 ```
 
-通过四层入库检查后，现在不加 `--trial` 运行 `python run.py 4 --skills` 就能顺利完成。而一旦切换到仅改动正文一字的 `copy/` 目录，即使副本里原样保留着 `status: "verified"` 的验证记录，加载时程序查出摘要不符，就会把这条技能退回试用状态，刚才还能用的 `place_on` 随即不再提供。想看完整验证记录内容，可运行 `python -m json.tool --no-ensure-ascii ../skills/place-block/records/gripper-1.0.0.json`。
+通过四层入库检查后，现在不加 `--trial` 运行 `python run.py 4 --skills` 就能顺利完成。而一旦切换到仅改动正文一字的 `copy/` 目录，即使副本里原样保留着 `status: "verified"` 的验证记录，加载时程序查出摘要不符，就会把这条技能退回试用状态，刚才还能用的 `place_on` 随即不再提供。想看完整验证记录内容，可运行 `python -m json.tool --no-ensure-ascii ../skills/place-block/records/so101-1.0.0.json`。
 
 <details>
 <summary><strong>改一个条件与状态核对</strong>：查看默认技能库和修改后的副本里各条技能的状态，再测试第 2 层如何拦下缺少依赖的技能</summary>
@@ -422,14 +422,14 @@ python library.py --library copy
 
 ```bash
 python spoil.py requires
-python ../tools/check_skill.py copy/place-block --robot gripper
+python ../tools/check_skill.py copy/place-block --robot so101
 ```
 
 ```
 copy/place-block：清单的 requires 里加上了 get_image
 第 1 层　通过　格式：名称 place-block，版本 1.0.0，描述 68 个字符，正文 743 个字符
 第 2 层　没有通过　依赖：依赖的工具 get_image 这台机器人没有
-状态：试用（trial）。验证记录写在 copy/place-block/records/gripper-1.0.0.json
+状态：试用（trial）。验证记录写在 copy/place-block/records/so101-1.0.0.json
 ```
 
 第 1 层格式检查通过后，程序在第 2 层不驱动机械臂就查出缺少依赖工具，直接停止检查并写入 `status: "trial"` 的记录。
@@ -581,7 +581,7 @@ give_up：绿色积木太矮，放下高度约 0.03 米低于夹爪闭合时允�
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`skills.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/07/skills.py)、[`check_skill.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tools/check_skill.py)、[`decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/decide.py)） | 技能加载与筛选、摘要校验、目录按需读入、内部 `call` 门控与四层入库检查 | 不修改 |
-| 机器人侧（[`robots/gripper/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/gripper)） | 提供机械臂工具清单与门控规则（与清单条件共同决定技能实际适用范围） | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/so101)） | 提供机械臂工具清单与门控规则（与清单条件共同决定技能实际适用范围） | 换机器人时重新实现 |
 | 任务与技能包侧（[`tasks/heights.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/heights.py)、[`place_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/place_flow.py)、[`skills/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/skills)） | 定义任务几何、编写或适配技能包参数并在新机器人上独立重验写入新记录 | 换任务或机器人时适配并重验 |
 
 ## 练习

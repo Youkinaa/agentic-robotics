@@ -13,8 +13,8 @@ sys.path.insert(0, str(HERE.parent))   # 共用的代码在上一级目录
 
 import stack_flow
 from decide import prompt
-from robots.gripper import connect
-from robots.gripper.tools import tools as gripper_tools
+from robots.so101 import connect
+from robots.so101.tools import tools as so101_tools
 from tasks import stack
 
 turn = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -24,7 +24,7 @@ before = lines[:decisions[turn - 1]]   # 这一轮做决定之前记下的各行
 steps = [{"call": {key: line[key] for key in ("id", "name", "arguments")}, "result": line["result"]}
          for line in before if line["type"] == "tool_call"]
 view = {"instruction": stack.INSTRUCTION, "observation": lines[decisions[turn - 1]]["observation"], "steps": steps}
-messages, definitions = prompt(view, gripper_tools(connect(stack.World(2))), stack_flow.FACTS)
+messages, definitions = prompt(view, so101_tools(connect(stack.World(2))), stack_flow.FACTS)
 if turn == 1:
     print("== 系统消息\n" + messages[0]["content"])
 print("== 用户消息\n" + messages[1]["content"])

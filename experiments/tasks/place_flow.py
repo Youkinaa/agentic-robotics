@@ -7,7 +7,7 @@
 import math
 
 from harness.decide import GiveUp, Retry
-from robots.gripper.tools import CLOSED, HELD, LOW
+from robots.so101.tools import CLOSED, HELD, LOW
 from tasks import stack_flow
 from tasks.stack import HALF
 from tasks.stack_flow import CENTRED, LEVEL, NAMES, TRAVEL, look

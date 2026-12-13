@@ -54,7 +54,7 @@
 
 ## 4. 两任务大模型归档详表（120 回合）
 
-归档测试使用 `glm-5.3-flash`（`temperature = 0`、`max_tokens = 1024`，测试日期 2026 年 11 月至 12 月），未加载实验 5 经验文件。叠积木任务测种子 0 到 29 两遍（无决策延迟），传送带任务测布局 0 到 29 两遍（`--latency 1`），合计 120 回合，结果见表 4。仓库离线保留 [`experiments/06/recorded/belt-seed-3.jsonl`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/recorded/belt-seed-3.jsonl) 供无密钥重放，有密钥时可参考实验 3 配置 `../.env` 后在线运行 `python ../run.py --robot gripper --task belt --seed 3 --decide model --latency 1`。
+归档测试使用 `glm-5.3-flash`（`temperature = 0`、`max_tokens = 1024`，测试日期 2026 年 11 月至 12 月），未加载实验 5 经验文件。叠积木任务测种子 0 到 29 两遍（无决策延迟），传送带任务测布局 0 到 29 两遍（`--latency 1`），合计 120 回合，结果见表 4。仓库离线保留 [`experiments/06/recorded/belt-seed-3.jsonl`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/06/recorded/belt-seed-3.jsonl) 供无密钥重放，有密钥时可参考实验 3 配置 `../.env` 后在线运行 `python ../run.py --robot so101 --task belt --seed 3 --decide model --latency 1`。
 
 表 4 大模型编排在两项任务上各测 30 个种子或布局两遍的成功回合数
 

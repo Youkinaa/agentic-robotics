@@ -37,10 +37,10 @@ if "--no-scope" in options:   # 对照用：读入技能时不加前置条件
 if "--rule" in options:       # 对照用：换掉一条前提
     at = options.index("--rule")
     del options[at:at + 2]
-    from robots.gripper import tools as gripper
+    from robots.so101 import tools as so101
     from rules import empty_when_low
-    original = gripper.rules
-    gripper.rules = lambda robot: [rule for rule in original(robot) if rule.__name__ != "open_when_low"] + [empty_when_low]
+    original = so101.rules
+    so101.rules = lambda robot: [rule for rule in original(robot) if rule.__name__ != "open_when_low"] + [empty_when_low]
 
-sys.argv = [str(HERE.parent / "run.py"), "--robot", "gripper", "--seed", sys.argv[1], *options]
+sys.argv = [str(HERE.parent / "run.py"), "--robot", "so101", "--seed", sys.argv[1], *options]
 runpy.run_path(sys.argv[0], run_name="__main__")

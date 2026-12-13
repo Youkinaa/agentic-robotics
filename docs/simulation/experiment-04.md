@@ -23,7 +23,7 @@
 
 ## 准备
 
-沿用[实验总览](./index.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 4 的目录：
+沿用[实验准备说明](./setup.md)配好的环境，在 `experiments` 目录下激活虚拟环境并进入实验 4 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -41,7 +41,7 @@ count.py         用多个种子批量运行 run.py 与评分器
 recorded/        预录的大模型编排执行记录，第二步使用
 ```
 
-向大模型发请求的 `chat.py` 未作改动，`run.py` 直接调用上一级 [`harness/chat.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/chat.py)。夹爪机械臂的五个工具、参数范围和两条前提条件仍沿用上一级 [`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py)，本实验开始启用其中的效果检查与执行时限。
+向大模型发请求的 `chat.py` 未作改动，`run.py` 直接调用上一级 [`harness/chat.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/chat.py)。夹爪机械臂的五个工具、参数范围和两条前提条件仍沿用上一级 [`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py)，本实验开始启用其中的效果检查与执行时限。
 
 ## 第一步　检查单步效果和叠放结果
 
@@ -90,7 +90,7 @@ def verified(tools, call, result, before, after):
     return result
 ```
 
-在机器人侧，[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 为 `move_gripper` 和 `set_gripper` 实现了效果检查（表 2）。其中 `move_gripper` 对应的检查函数是 `arrived`，按距离容差 `REACHED`（2 mm）判断夹持点是否到位：
+在机器人侧，[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py) 为 `move_gripper` 和 `set_gripper` 实现了效果检查（表 2）。其中 `move_gripper` 对应的检查函数是 `arrived`，按距离容差 `REACHED`（2 mm）判断夹持点是否到位：
 
 ```python
 def arrived(arguments, result, before, after):
@@ -311,7 +311,7 @@ Harness ▸ 监控与恢复 ▸ 执行时限与未知结果（[4.3 节](../theor
 
 **看到问题与补上时限**
 
-前两步只在动作结束后检查效果，但如果机械臂卡在半路或迟迟无法到达目标，调用一直不返回，循环就会无限期等下去。因此需要按预计耗时留出余量，为动作调用设定执行时限（[4.3 节](../theory/chapter-04.md#sec-4-3)）。[`robots/gripper/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/gripper/tools.py) 为三个执行动作的工具设了时限，并用 `limited` 捕获超时异常，将 `finished` 标为 `False`：
+前两步只在动作结束后检查效果，但如果机械臂卡在半路或迟迟无法到达目标，调用一直不返回，循环就会无限期等下去。因此需要按预计耗时留出余量，为动作调用设定执行时限（[4.3 节](../theory/chapter-04.md#sec-4-3)）。[`robots/so101/tools.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/robots/so101/tools.py) 为三个执行动作的工具设了时限，并用 `limited` 捕获超时异常，将 `finished` 标为 `False`：
 
 ```python
 LIMITS = {"move_gripper": 8.0, "set_gripper": 2.0, "rest": 4.0}   # 各动作工具的时限（秒），按仿真时间计算
@@ -546,8 +546,8 @@ give_up：抓起红色积木：闭合以后夹爪的宽度是 24.8 mm，两指�
 ```python
 decide = by_code(stack_flow.stages(args.resend), args.retries, args.restart)
 # ……
-end = run(stack.INSTRUCTION, gripper.tools(robot), decide, robot.observe, robot.now, record,
-          rules=gripper.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirm)
+end = run(stack.INSTRUCTION, so101.tools(robot), decide, robot.observe, robot.now, record,
+          rules=so101.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirm)
 ```
 
 ## 换一台机器人
@@ -559,7 +559,7 @@ end = run(stack.INSTRUCTION, gripper.tools(robot), decide, robot.observe, robot.
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`loop.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/04/loop.py)、[`decide.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/04/decide.py)） | 效果检查入口、结束前确认通道、阶段重试与连续失败止损 | 不修改 |
-| 机器人侧（[`robots/gripper/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/gripper)） | 到位与夹持阈值、各工具的 `verify`、动作时限与安全停稳 | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/so101)） | 到位与夹持阈值、各工具的 `verify`、动作时限与安全停稳 | 换机器人时重新实现 |
 | 任务侧（[`stack_flow.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/04/stack_flow.py)） | 叠放判断 `stacked`、结束前确认 `confirm` 与阶段流程 | 换任务时重新编写 |
 
 ## 练习

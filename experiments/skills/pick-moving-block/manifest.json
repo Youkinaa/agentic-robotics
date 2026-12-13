@@ -1,7 +1,7 @@
 {
   "id": "pick-moving-block",
   "version": "1.0.0",
-  "robots": ["gripper"],
+  "robots": ["so101"],
   "requires": ["locate", "grasp", "query"],
   "scope": {
     "before": ["相机看得见要抓的积木，它在机械臂够得到的范围里", "夹爪里没有夹着东西"],

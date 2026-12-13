@@ -15,9 +15,9 @@ sys.path.insert(0, str(HERE.parent))   # 共用的代码在上一级目录
 
 from gate import check
 from harness.record import Record
-from robots.gripper import connect
-from robots.gripper.tools import rules as gripper_rules
-from robots.gripper.tools import tools as gripper_tools
+from robots.so101 import connect
+from robots.so101.tools import rules as so101_rules
+from robots.so101.tools import tools as so101_tools
 from tasks import stack
 from tool import call
 
@@ -38,10 +38,10 @@ cases = [
 for number, (mistake, state, name, arguments) in enumerate(cases, start=1):
     world = stack.World(1)
     robot = connect(world)
-    tools, rules = gripper_tools(robot), gripper_rules(robot)
+    tools, rules = so101_tools(robot), so101_rules(robot)
     out = HERE / "out" / f"bad-call-{number}{'-gate' if use_gate else ''}"
     out.mkdir(parents=True, exist_ok=True)
-    record = Record(out / "record.jsonl", robot.now, robot="gripper", task="stack", seed=1)
+    record = Record(out / "record.jsonl", robot.now, robot="so101", task="stack", seed=1)
 
     def note(name, arguments, result):
         """把一次调用和它的结果记进执行记录。"""

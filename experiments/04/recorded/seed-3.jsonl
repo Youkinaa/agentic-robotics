@@ -1,4 +1,4 @@
-{"type": "start", "robot": "gripper", "task": "stack", "seed": 3}
+{"type": "start", "robot": "so101", "task": "stack", "seed": 3}
 {"type": "decision", "time": 0.0, "observation": {"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}, "observed": 0.0, "text": "（一次回复带了 2 个调用，只取第一个）", "call": {"name": "locate", "arguments": {"color": "red"}}, "finish": null, "seconds": 1.12}
 {"type": "tool_call", "time": 0.0, "id": 1, "name": "locate", "arguments": {"color": "red"}, "result": {"accepted": true, "finished": true, "x": 0.11759827270896703, "y": 0.15598580930959852, "z": 0.016, "yaw": -2.498697623537253}, "observation": {"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}, "blocks": {"red": [0.1176, 0.156, 0.016], "green": [0.1923, -0.051, 0.016], "blue": [0.1512, 0.0796, 0.016]}}
 {"type": "decision", "time": 0.0, "observation": {"gripper_position": [0.1886, -0.0084, 0.0894], "gripper_width": 0.0716}, "observed": 0.0, "text": "", "call": {"name": "locate", "arguments": {"color": "green"}}, "finish": null, "seconds": 1.06}

@@ -15,15 +15,15 @@ import skills
 from harness.decide import compose
 from harness.state import State
 from harness.view import select
-from robots.gripper import connect, lower
-from robots.gripper import tools as gripper
+from robots.so101 import connect, lower
+from robots.so101 import tools as so101
 from tasks import heights
 
 trial = "--trial" in sys.argv
 robot = connect(heights.World(3))
-tools = gripper.tools(robot) + lower.tools(robot)
+tools = so101.tools(robot) + lower.tools(robot)
 library = HERE / sys.argv[sys.argv.index("--library") + 1] if "--library" in sys.argv else skills.LIBRARY
-offered, dropped = skills.load("gripper", tools, trial, library)
+offered, dropped = skills.load("so101", tools, trial, library)
 print(f"技能库里有 {len(offered) + len(dropped)} 条技能，在这台机械臂上：")
 reasons = {skill["name"]: reason for skill, reason in dropped}
 for skill in sorted(offered + [skill for skill, _ in dropped], key=lambda skill: skill["name"]):

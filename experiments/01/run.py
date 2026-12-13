@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))   # 共用的代码在上一级目录
 
-from robots.gripper import connect
+from robots.so101 import connect
 from tasks import stack
 
 TRAVEL, GRASP, PLACE, CLEAR = 0.060, 0.012, 0.046, 0.075   # 夹爪的四个高度，单位是米
@@ -45,5 +45,5 @@ for action, *arguments in steps:
 print("完成")
 
 # 把仿真环境最后的状态存下来，供评分器读取
-(out / "run.json").write_text(json.dumps({"robot": "gripper", "task": "stack", "seed": seed}))
+(out / "run.json").write_text(json.dumps({"robot": "so101", "task": "stack", "seed": seed}))
 world.save(out / "final_state.npy")

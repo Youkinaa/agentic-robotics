@@ -22,7 +22,7 @@ Harness 是连接大模型与机器人本体的代码和规则（见第 1 章 [1
 
 ## 准备
 
-先按[实验总览](./index.md)配置好环境，然后在 `experiments` 目录下激活虚拟环境并进入实验 1 的目录：
+先按[实验准备说明](./setup.md)配置好环境，然后在 `experiments` 目录下激活虚拟环境并进入实验 1 的目录：
 
 ```bash
 source .venv/bin/activate
@@ -38,7 +38,7 @@ record.py             执行记录的精简实现，属于 Harness
 run_with_record.py    加上执行记录后的脚本
 ```
 
-机器人、任务和评分器的共用代码放在上一级目录里，详见[实验总览](./index.md)中的“代码组织”。
+机器人、任务和评分器的共用代码放在上一级目录里，详见[代码组织](./setup.md#代码组织)。
 
 ## 第一步　运行叠积木脚本
 
@@ -100,7 +100,7 @@ for action, *arguments in steps:
 print("完成")
 
 # 把仿真环境最后的状态存下来，供评分器读取
-(out / "run.json").write_text(json.dumps({"robot": "gripper", "task": "stack", "seed": seed}))
+(out / "run.json").write_text(json.dumps({"robot": "so101", "task": "stack", "seed": seed}))
 world.save(out / "final_state.npy")
 ```
 
@@ -301,7 +301,7 @@ class Record:
 ```python
 from record import Record
 # ……
-record = Record(out / "record.jsonl", robot.now, robot="gripper", task="stack", seed=seed)
+record = Record(out / "record.jsonl", robot.now, robot="so101", task="stack", seed=seed)
 for action, *arguments in steps:
     returned = getattr(robot, action)(*arguments)
     record.add("action", name=action, arguments=arguments, returned=returned,
@@ -402,7 +402,7 @@ python ../harness/record.py out/seed-1/record.jsonl
 | 归属 | 负责内容 | 换机器人或任务时是否修改 |
 |---|---|---|
 | Harness（[`record.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/01/record.py)、[`harness/record.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/harness/record.py)） | 逐行追加 JSON 记录与格式化打印，不限定动作名和观测字段 | 不修改 |
-| 机器人侧（[`robots/gripper/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/gripper)） | 提供 `connect()`、带返回值的底层动作、`observe()` 与 `now()` | 换机器人时重新实现 |
+| 机器人侧（[`robots/so101/`](https://github.com/datawhalechina/agentic-robotics/tree/main/experiments/robots/so101)） | 提供 `connect()`、带返回值的底层动作、`observe()` 与 `now()` | 换机器人时重新实现 |
 | 任务与评分器侧（[`tasks/stack.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/tasks/stack.py)、[`grader/stack.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/grader/stack.py)、[`run.py`](https://github.com/datawhalechina/agentic-robotics/blob/main/experiments/01/run.py)） | 提供仿真环境、独立评分器以及任务动作顺序和高度档位 | 换任务时重新编写，只换机器人时也需核对场景、接触判定和高度档位 |
 
 ## 练习

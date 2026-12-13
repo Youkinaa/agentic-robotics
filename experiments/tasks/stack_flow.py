@@ -7,7 +7,7 @@
 import math
 
 from harness.decide import GiveUp, Retry
-from robots.gripper.tools import CLOSED, HELD, HOLDING
+from robots.so101.tools import CLOSED, HELD, HOLDING
 from tasks.stack import HALF
 
 TRAVEL, GRASP, PLACE, CLEAR = 0.060, 0.012, 0.046, 0.075   # 夹爪的四个高度，单位是米

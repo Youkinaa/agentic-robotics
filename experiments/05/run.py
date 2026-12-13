@@ -29,8 +29,8 @@ from harness.chat import chat, load
 from harness.decide import by_code, by_model, by_record
 from harness.record import Record
 from loop import run
-from robots.gripper import connect
-from robots.gripper import tools as gripper
+from robots.so101 import connect
+from robots.so101 import tools as so101
 from state import State
 from tasks import stack
 import view
@@ -54,7 +54,7 @@ args = parser.parse_args()
 world = stack.World(args.seed)
 robot = connect(world)
 if args.near is not None:
-    gripper.NEAR = args.near   # 这是机器人这一份里的数，这里只为练习改它
+    so101.NEAR = args.near   # 这是机器人这一份里的数，这里只为练习改它
 if args.centred is not None:
     if not math.isfinite(args.centred) or args.centred < 0:
         parser.error("--centred 必须为非负有限数")
@@ -63,7 +63,7 @@ if args.recent is not None:
     view.RECENT = args.recent
 out = HERE / "out" / (f"seed-{args.seed}" if args.mode == "code" else f"{args.mode}-seed-{args.seed}")
 out.mkdir(parents=True, exist_ok=True)
-record = Record(out / "record.jsonl", robot.now, robot="gripper", task="stack", seed=args.seed)
+record = Record(out / "record.jsonl", robot.now, robot="so101", task="stack", seed=args.seed)
 record.truth = lambda: {"blocks": world.blocks()}   # 每次调用的那一行附上积木的真实位置，只供画图和事后分析
 state = State(robot.now)   # 叠积木的任务里积木不会自己动，不给按时间算的时效
 experience = json.loads(Path(args.experience).read_text(encoding="utf-8")) if args.experience else ()
@@ -76,12 +76,12 @@ elif args.mode == "model":
 else:
     decide = by_record(args.record or HERE / "recorded" / f"seed-{args.seed}.jsonl")
 
-end = run(stack.INSTRUCTION, gripper.tools(robot), decide, robot.observe, robot.now, record,
-          rules=gripper.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirming(state),
-          select=everything if args.history == "all" else select, state=state, remember=gripper.remember,
+end = run(stack.INSTRUCTION, so101.tools(robot), decide, robot.observe, robot.now, record,
+          rules=so101.rules(robot), max_turns=args.max_turns, confirm=stack_flow.confirming(state),
+          select=everything if args.history == "all" else select, state=state, remember=so101.remember,
           experience=experience)
 print(f"{end['reason']}：{end['text']}")
 
 # 把仿真环境最后的状态存下来，供评分器读取
-(out / "run.json").write_text(json.dumps({"robot": "gripper", "task": "stack", "seed": args.seed}))
+(out / "run.json").write_text(json.dumps({"robot": "so101", "task": "stack", "seed": args.seed}))
 world.save(out / "final_state.npy")
