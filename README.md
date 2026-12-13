@@ -47,7 +47,7 @@
 
 **SO-101 · 机械臂怎样抓住传送带上的积木？**
 
-[![左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上](docs/public/demos/so101-belt.gif)](docs/simulation/experiment-06.md)
+[<img src="docs/public/demos/so101-belt.gif" alt="左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上" width="804" />](docs/simulation/experiment-06.md)
 
 左图中的虚线框标出了红色积木最初的位置。等夹爪合拢时，积木已经移到了框外。右图中，机械臂根据积木的位置不断调整抓取点，顺利抓住了积木。
 
@@ -56,7 +56,7 @@
 <details>
 <summary><b>R1-7A · 怎样判断机械臂有没有把马克笔放好？</b></summary>
 
-![左图中的马克笔卡在格栅上，右图中的马克笔落到了盒底](docs/public/demos/r17a-marker.gif)
+<img src="docs/public/demos/r17a-marker.gif" alt="左图中的马克笔卡在格栅上，右图中的马克笔落到了盒底" width="804" />
 
 两次实验中，机械臂的控制程序都显示“完成”，实际结果却不一样。左图中，笔杆没有和方孔对齐，松开夹爪后就卡在了格栅上。右图中的笔则顺利落到了盒底。
 

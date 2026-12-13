@@ -49,7 +49,7 @@ You can apply these design principles across models, frameworks, and robot platf
 
 **SO-101 · How does the arm pick up a block on a moving conveyor belt?**
 
-[![The left gripper misses the moving block. The right gripper catches it and stacks it on the green one.](docs/public/demos/so101-belt-en.gif)](docs/simulation/experiment-06.md)
+[<img src="docs/public/demos/so101-belt-en.gif" alt="The left gripper misses the moving block. The right gripper catches it and stacks it on the green one." width="804" />](docs/simulation/experiment-06.md)
 
 The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.
 
@@ -58,7 +58,7 @@ The dashed outline on the left shows where the red block started. By the time th
 <details>
 <summary><b>R1-7A · How can we tell if the arm put the marker away correctly?</b></summary>
 
-![The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case.](docs/public/demos/r17a-marker-en.gif)
+<img src="docs/public/demos/r17a-marker-en.gif" alt="The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case." width="804" />
 
 The arm’s control program reports “Done” in both runs, but the results are different. On the left, the marker’s square barrel is misaligned with the slot and catches on the grid when the gripper opens. On the right, the marker drops all the way to the bottom of the case.
 
