@@ -47,20 +47,20 @@ You can apply these design principles across models, frameworks, and robot platf
 
 ## Simulation Demos
 
-**SO-101 · Can the arm catch a moving block with a one-second delay?**
+**SO-101 · How does the arm pick up a block on a moving conveyor belt?**
 
 [![The left gripper misses the moving block. The right gripper catches it and stacks it on the green one.](docs/public/demos/so101-belt-en.gif)](docs/simulation/experiment-06.md)
 
-Watch the outline on the left. By the time the gripper closes, the red block has moved out of the box. On the right, the controller updates the target 50 times a second.
+The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.
 
 [Try Lab 6 in Chinese](docs/simulation/experiment-06.md) · [View the key frame](docs/public/demos/so101-belt-en.png)
 
 <details>
-<summary><b>R1-7A · The marker moved 48 mm. Where will the gripper close?</b></summary>
+<summary><b>R1-7A · How can we tell if the arm put the marker away correctly?</b></summary>
 
-![The marker stays on the table on the left. The arm on the right lifts it and sets it inside the marked area.](docs/public/demos/r17a-marker-en.gif)
+![The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case.](docs/public/demos/r17a-marker-en.gif)
 
-The arm on the left reaches for the marker at its original position and misses. The arm on the right uses the wrist camera image to adjust its grasp, picks up the marker, and places it in the target area.
+The arm’s control program reports “Done” in both runs, but the results are different. On the left, the marker’s square barrel is misaligned with the slot and catches on the grid when the gripper opens. On the right, the marker drops all the way to the bottom of the case.
 
 </details>
 

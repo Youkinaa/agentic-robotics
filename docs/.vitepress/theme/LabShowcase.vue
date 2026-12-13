@@ -12,37 +12,40 @@ onMounted(() => {
 const labs = computed(() => en.value ? [
   {
     name: 'SO-101', topic: 'Tracking', file: 'so101-belt-en',
-    title: 'Can the arm catch a moving block with a one-second delay?',
-    body: 'Watch the outline on the left. The gripper closes where the block used to be. On the right, the controller updates the target 50 times a second and catches it.',
+    title: 'How does the arm pick up a block on a moving conveyor belt?',
+    body: 'The dashed outline on the left shows where the red block started. By the time the gripper closes, the block has moved outside the outline. On the right, the arm adjusts its aim as the block moves and picks it up.',
     note: 'First 12 s · 2× · 8.2 s loop',
     still: true, link: '/simulation/experiment-06.html', action: 'Try Lab 6 (Chinese)',
     alt: 'The left gripper closes on empty space. The right one catches the red block and stacks it on the green one.'
   }, {
-    name: 'R1-7A', topic: 'Wrist vision', file: 'r17a-marker-en',
-    title: 'The marker moved 48 mm. Where will the gripper close?',
-    body: 'The red crosshair shows where the gripper is set to close. On the left, the arm reaches for a fixed point. On the right, it uses the wrist camera to locate the blue ends of the marker, then grips the middle and moves the marker into the target area.',
-    note: '2× · 8 s loop',
+    name: 'R1-7A', topic: 'Task evaluation', file: 'r17a-marker-en',
+    title: 'How can we tell if the arm put the marker away correctly?',
+    body: 'The arm’s control program reports “Done” in both runs, but the results are different. On the left, the marker’s square barrel is misaligned with the slot and catches on the grid when the gripper opens. On the right, the marker drops all the way to the bottom of the case.',
+    note: 'Slow-motion release · 8 s loop',
     still: false, link: '/demos/r17a-marker-en.gif', action: 'View full-size GIF',
-    alt: 'The marker stays on the table on the left. The right gripper lifts it and sets it inside the marked area.'
+    alt: 'The marker on the left gets stuck in the grid. The one on the right reaches the bottom of the case.'
   }
 ] : [
   {
     name: 'SO-101', topic: '动态抓取', file: 'so101-belt',
-    title: '决策慢了 1 秒，机械臂还能抓住传送带上的积木吗？',
-    body: '请看左图中的虚线框。等夹爪合拢时，红色积木已经移出了框。右图中，控制程序每秒测量 50 次积木的位置，夹爪就能追上积木。',
+    title: '机械臂怎样抓住传送带上的积木？',
+    body: '左图中的虚线框标出了红色积木最初的位置。等夹爪合拢时，积木已经移到了框外。右图中，机械臂根据积木的位置不断调整抓取点，顺利抓住了积木。',
     note: '前 12 秒 · 两倍速 · 每轮 8.2 秒',
     still: true, link: '/simulation/experiment-06.html', action: '动手做实验 6 · 分层系统',
     alt: '左侧夹爪抓空，右侧夹爪将红色积木叠在绿色积木上'
   }, {
-    name: 'R1-7A', topic: '腕部视觉', file: 'r17a-marker',
-    title: '笔横向移动了 48 mm，怎么确定新的抓取位置？',
-    body: '红色十字准心标出了预定的抓取位置。左边的机械臂按原来的坐标抓取，笔还留在桌上。右边的机械臂通过腕部相机识别笔两端的蓝色部分，将夹爪对准笔身中间，抓起笔并放进收纳区。',
-    note: '两倍速 · 每轮 8 秒',
+    name: 'R1-7A', topic: '任务判定', file: 'r17a-marker',
+    title: '怎样判断机械臂有没有把马克笔放好？',
+    body: '两次实验中，机械臂的控制程序都显示“完成”，实际结果却不一样。左图中，笔杆没有和方孔对齐，松开夹爪后就卡在了格栅上。右图中的笔则顺利落到了盒底。',
+    note: '松爪时慢放 · 每轮 8 秒',
     still: false, link: '/demos/r17a-marker.gif', action: '查看原图',
-    alt: '左侧的笔留在桌上，右侧夹爪把笔放进了收纳区'
+    alt: '左图中的马克笔卡在格栅上，右图中的马克笔落到了盒底'
   }
 ])
 const lab = computed(() => labs.value[selected.value])
+const dimensions = computed(() => lab.value.name === 'R1-7A'
+  ? { width: 644, height: 300 }
+  : { width: 804, height: 374 })
 const media = computed(() => withBase('/demos/' + lab.value.file + (motion.value || !lab.value.still ? '.gif' : '.png')))
 // For GIF-only demos the browser can draw the first frame without a separate poster.
 const poster = ref<HTMLCanvasElement>()
@@ -64,8 +67,8 @@ function drawPoster(event: Event) {
     <div class="comparison">
       <figure>
         <a :href="withBase(lab.link)" :aria-label="lab.action">
-          <canvas v-if="!lab.still" v-show="!motion" ref="poster" width="804" height="374" role="img" :aria-label="lab.alt" />
-          <img v-show="motion || lab.still" @load="drawPoster" :key="media" :src="media" :alt="lab.alt" width="804" height="374" />
+          <canvas v-if="!lab.still" v-show="!motion" ref="poster" v-bind="dimensions" role="img" :aria-label="lab.alt" />
+          <img v-show="motion || lab.still" @load="drawPoster" :key="media" :src="media" :alt="lab.alt" v-bind="dimensions" />
         </a>
         <figcaption>
           <button class="toggle" @click="motion = !motion">
@@ -73,7 +76,7 @@ function drawPoster(event: Event) {
               <path v-if="motion" d="M2 3h12v10H2zm1.5 1.5v7h9v-7z" fill-rule="evenodd"/>
               <path v-else d="M4 2l10 6-10 6z"/>
             </svg>
-            {{ motion ? (en ? 'Show still frame' : '查看静帧') : (en ? 'Play replay' : '播放动图') }}
+            {{ motion ? (en ? 'Show still image' : '查看静态图') : (en ? 'Play GIF' : '播放动图') }}
           </button>
           <span>{{ lab.note }}</span>
         </figcaption>
