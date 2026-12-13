@@ -52,7 +52,7 @@
 
 这三种做法是先后出现的，后出现的并没有取代先前的。目前能够稳定完成任务的系统，通常让三者分层配合。大模型在上层，负责安排任务的步骤。程序和策略在下层，负责完成每一步里的移动和抓取，供大模型调用。
 
-能够感知环境并作用于环境的系统，称为智能体（agent）[4]。叠积木的机器人按观察、决定、行动、检查的循环完成任务，就是一个智能体。本教程讨论的智能体，都由大模型来做决定。它围绕任务的目标选择行动，再根据每一步执行的结果调整后面的步骤。智能体通过机器人来观察和行动，便是开篇所说的**机器人智能体**。研究机器人智能体的领域，英文称为 Agentic Robotics，本教程也以此为名。
+能够感知环境并作用于环境的系统，称为智能体（agent）[4]。叠积木的机器人按观察、决定、行动、检查的循环完成任务，就是一个智能体。本教程讨论的智能体，都由大模型来做决定。它围绕任务的目标选择行动，再根据每一步执行的结果调整后面的步骤。智能体通过机器人来观察和行动，便是开篇所说的**机器人智能体**。借用 Computer-Use Agent（操作计算机的智能体）的说法，人们也把这类智能体称为 Robot-Use Agent（RUA）[5]。研究机器人智能体的领域，英文称为 Agentic Robotics，本教程也以此为名。
 
 在这个循环里，大模型只负责“决定”这一步。观察、行动和检查这三步，都要靠大模型之外的部分来完成，这一部分就是本章开头提到的 Harness。Harness 还要安排每一轮循环的开始和结束。
 
@@ -70,11 +70,11 @@
 
 图 1.3 Harness 与大模型、本体的关系。三个部分从上到下排列，Harness 在中间。Harness 框内的第一行是循环中由它完成的三个步骤，“决定”这一步交给框外的大模型，用一去一回两个箭头表示。第二行是 Harness 的组成部分，各部分所标的数字是介绍这一部分的章号。右上角标着“权重”的部分要靠训练来修改，标着“硬件”的部分是本体。
 
-以抓取红色积木为例。大模型输出的只是一句话，例如“下一步抓起红色积木”。执行之前，还要确定红色积木的位置、夹爪张开的宽度和移动的速度。执行之后，还要确认积木确实被夹住了。这些都要靠 Harness 来完成，所以 Harness 对结果的影响很大。在 2026 年的多项评测中，大模型保持不变，只更换 Harness，同一批任务的结果便可以从多数失败变为多数成功 [2, 5, 6]。
+以抓取红色积木为例。大模型输出的只是一句话，例如“下一步抓起红色积木”。执行之前，还要确定红色积木的位置、夹爪张开的宽度和移动的速度。执行之后，还要确认积木确实被夹住了。这些都要靠 Harness 来完成，所以 Harness 对结果的影响很大。在 2026 年的多项评测中，大模型保持不变，只更换 Harness，同一批任务的结果便可以从多数失败变为多数成功 [2, 6, 7]。
 
 Harness 承担的工作可以分为五个方面。[第 2 章](./chapter-02.md)到[第 6 章](./chapter-06.md)每章介绍一个方面，这五章构成第一部分“搭建 Harness”。
 
-**[第 2 章 能力接口与门控](./chapter-02.md)**介绍怎样让大模型取得观测、发出动作。机器人的观测和动作要整理成工具，供大模型调用，每个工具都要写明输入、输出和适用范围。例如，大模型输出“向前移动 10”，这个 10 的单位是厘米还是米，就要在工具的说明里规定。观测也是这样。只给大模型一张图像，它只知道桌上有一块红色积木，给出积木的位置并注明单位和坐标系以后，它才能指挥机械臂去抓。此外，大模型给出的动作可能是错的，而动作一旦执行，后果往往无法撤销，被推倒的积木不会自己复位。所以在动作执行之前，Harness 还要检查它是否在允许的范围内。这项检查本教程称为门控（gating），介绍智能体的资料里常称为护栏（guardrails）。已经有真机评测因为大模型多次给出不安全的动作而中止 [5]。
+**[第 2 章 能力接口与门控](./chapter-02.md)**介绍怎样让大模型取得观测、发出动作。机器人的观测和动作要整理成工具，供大模型调用，每个工具都要写明输入、输出和适用范围。例如，大模型输出“向前移动 10”，这个 10 的单位是厘米还是米，就要在工具的说明里规定。观测也是这样。只给大模型一张图像，它只知道桌上有一块红色积木，给出积木的位置并注明单位和坐标系以后，它才能指挥机械臂去抓。此外，大模型给出的动作可能是错的，而动作一旦执行，后果往往无法撤销，被推倒的积木不会自己复位。所以在动作执行之前，Harness 还要检查它是否在允许的范围内。这项检查本教程称为门控（gating），介绍智能体的资料里常称为护栏（guardrails）。已经有真机评测因为大模型多次给出不安全的动作而中止 [6]。
 
 **[第 3 章 编排](./chapter-03.md)**介绍怎样组织多步任务。叠积木要经过很多轮循环才能完成。安排各轮的先后顺序称为编排（orchestration），其中有的顺序可以预先固定下来，有的要留给大模型根据情况决定。
 
@@ -114,7 +114,7 @@ Harness 承担的工作可以分为五个方面。[第 2 章](./chapter-02.md)�
 
 图 1.4 智能体的两种角色。每个圆环中间标出的是这个循环作用的对象，实线箭头表示两个循环之间传递的内容。评估不属于任何一个循环，虚线箭头表示它分别判断任务是否完成和修改是否有效。
 
-两种角色可以由不同的智能体承担，也可以合并到同一个系统里。合并以后，这个系统自己执行任务，自己发现失败，决定修改什么，再验证修改有没有效果。人学习一项技能，大致也是这样的过程。其中最难的是决定修改什么。遇到一次失败，应当修改技能还是修改权重，有时很难判断。有些对精度要求很高的任务，只修订技能就完成了，也有些任务加上技能以后仍然无法完成 [2, 7]。机器人能否自己完成整个过程，需要什么条件，目前也还没有定论。这个方向常被称为**递归自我改进**（recursive self-improvement，RSI）。按严格的说法，系统要连改进的办法也一并改进，而且越改越有效，才算递归 [8]，只是把这个循环多进行几轮还不算。[第 13 章](./chapter-13.md)把前面各章的内容联系起来，讨论一次失败以后应当改动哪一部分、哪些工作可以交给智能体，也讨论机器人离递归自我改进还有多远。
+两种角色可以由不同的智能体承担，也可以合并到同一个系统里。合并以后，这个系统自己执行任务，自己发现失败，决定修改什么，再验证修改有没有效果。人学习一项技能，大致也是这样的过程。其中最难的是决定修改什么。遇到一次失败，应当修改技能还是修改权重，有时很难判断。有些对精度要求很高的任务，只修订技能就完成了，也有些任务加上技能以后仍然无法完成 [2, 8]。机器人能否自己完成整个过程，需要什么条件，目前也还没有定论。这个方向常被称为**递归自我改进**（recursive self-improvement，RSI）。按严格的说法，系统要连改进的办法也一并改进，而且越改越有效，才算递归 [9]，只是把这个循环多进行几轮还不算。[第 13 章](./chapter-13.md)把前面各章的内容联系起来，讨论一次失败以后应当改动哪一部分、哪些工作可以交给智能体，也讨论机器人离递归自我改进还有多远。
 
 ## 本教程的内容安排
 
@@ -142,7 +142,8 @@ Harness 承担的工作可以分为五个方面。[第 2 章](./chapter-02.md)�
 2. Gao H, Zeng J, Zhou A, 等. [HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World](https://arxiv.org/abs/2610.23479). arXiv:2610.23479, 2026.
 3. Zhou Y, Hou B, Fu Y, 等. [Large Multimodal Models for Direct Robot Control: GPT-6 as a Beginning](https://arxiv.org/abs/2610.28259). arXiv:2610.28259, 2026.
 4. Russell S, Norvig P. [Artificial Intelligence: A Modern Approach](https://aima.cs.berkeley.edu/). 4th ed. Pearson, 2020.
-5. Zhang W, Wang K, Ouyang Y, 等. [An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond](https://arxiv.org/abs/2609.24170). arXiv:2609.24170, 2026.
-6. Wang C, Shi Y, Xu S, 等. [Auriga Technical Report: A Task-Agnostic Agent Harness for Zero-Shot Embodied Manipulation](https://arxiv.org/abs/2611.01112). arXiv:2611.01112, 2026.
-7. Yao Y, Zou Y, Gao X, 等. [Review the Episodes, Refine the Lessons: Simple Memory Evolution for Embodied Agents](https://arxiv.org/abs/2611.11509). arXiv:2611.11509, 2026.
-8. Zhou H, Yang F, Chen Z, 等. [Who Improves the Robot? Toward Physical Recursive Self-Improvement](https://arxiv.org/abs/2610.18842). arXiv:2610.18842, 2026.
+5. Isola P. [Robot-Use Agents](https://web.mit.edu/phillipi/www/writing/robot-use-agents.html). 2026-09-07.
+6. Zhang W, Wang K, Ouyang Y, 等. [An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond](https://arxiv.org/abs/2609.24170). arXiv:2609.24170, 2026.
+7. Wang C, Shi Y, Xu S, 等. [Auriga Technical Report: A Task-Agnostic Agent Harness for Zero-Shot Embodied Manipulation](https://arxiv.org/abs/2611.01112). arXiv:2611.01112, 2026.
+8. Yao Y, Zou Y, Gao X, 等. [Review the Episodes, Refine the Lessons: Simple Memory Evolution for Embodied Agents](https://arxiv.org/abs/2611.11509). arXiv:2611.11509, 2026.
+9. Zhou H, Yang F, Chen Z, 等. [Who Improves the Robot? Toward Physical Recursive Self-Improvement](https://arxiv.org/abs/2610.18842). arXiv:2610.18842, 2026.
