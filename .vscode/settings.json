@@ -1,4 +1,4 @@
 {
     "python.defaultInterpreterPath": "${workspaceFolder}/experiments/angentic robotics/Scripts/python.exe",
-    "python-envs.workspaceSearchPaths": ["./**/.venv", "./experiments/angentic robotics"]
+    "python-envs.workspaceSearchPaths": ["./experiments/angentic robotics"]
 }
