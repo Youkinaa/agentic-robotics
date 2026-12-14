@@ -24,6 +24,12 @@ def load():
             if mark and not name.startswith("#"):
                 os.environ.setdefault(name.strip(), value.strip())
     providers = json.loads((ROOT / "providers.json").read_text(encoding="utf-8"))
+    base = os.environ.get("GLM_BASE_URL", "").strip().rstrip("/")
+    if base:
+        config = providers["glm"]
+        config["url"] = base if base.endswith("/chat/completions") else base + "/chat/completions"
+        config["model"] = os.environ.get("GLM_MODEL") or config["model"]
+        return config
     return next(iter(providers.values()))
 
 

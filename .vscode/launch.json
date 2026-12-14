@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "实验 01 · 叠积木",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/experiments/angentic robotics/Scripts/python.exe",
+            "program": "${workspaceFolder}/experiments/01/run.py",
+            "cwd": "${workspaceFolder}/experiments/01",
+            "args": ["1"],
+            "console": "integratedTerminal"
+        }
+    ]
+}
